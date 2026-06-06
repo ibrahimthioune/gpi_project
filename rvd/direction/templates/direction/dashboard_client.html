@@ -1,0 +1,521 @@
+{% load static %}
+
+
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RDV Intelligent – Tableau de bord</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="{% static 'direction/style.css' %}">
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-box">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+    </div>
+    <div class="logo-text">RDV<span>Intelligent</span></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item active" onclick="showSection('dashboard')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Tableau de bord
+    </a>
+    <a class="nav-item" onclick="showSection('calendrier')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+      Calendrier
+    </a>
+    <div class="nav-section">Rendez-vous</div>
+    <a class="nav-item" onclick="openModal('modal-creer')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Nouveau RDV
+    </a>
+    <a class="nav-item" onclick="showSection('mes-rdv')">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Mes Rendez-vous
+    </a>
+    <div class="nav-section">Compte</div>
+    <a class="nav-item" style="position:relative">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Notifications
+      <span class="nav-badge">3</span>
+    </a>
+  </nav>
+
+  <div class="premium-banner">
+    <p>Améliorez votre expérience</p>
+    <h4>Découvrez les fonctionnalités avancées et gagnez du temps.</h4>
+    <button class="btn-premium">👑 Passer à Premium</button>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-bottom-icons">
+      <a title="Thème Jour/Nuit" onclick="toggleDark()" id="theme-btn" style="cursor:pointer"><svg id="theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></a>
+      <a title="Aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></a>
+      <a href="{% url 'Compte:logout_client' %}" title="Déconnexion"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></a>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</div>
+      <div class="user-info">
+        <div class="user-name">{{ user.first_name }} {{ user.last_name }}</div>
+        <div class="user-role">{{ user.role }}</div>
+      </div>
+      <div class="user-caret"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>Bonjour, {{ user.first_name }} ! 👋</h1>
+      <p>Voici un aperçu général de votre agenda aujourd'hui.</p>
+    </div>
+
+    <div class="topbar-right">
+      <div class="notif-btn"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="notif-dot"></div></div>
+      <div class="topbar-user">
+        <div class="av">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</div>
+        <span>{{ user.first_name }} {{ user.last_name }}</span>
+        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <button class="btn-new" onclick="openModal('modal-creer')">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nouveau rendez-vous
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- SECTION: DASHBOARD -->
+    <div id="section-dashboard">
+
+      <!-- STAT CARDS -->
+      
+          
+      <div class="stats-grid">
+        
+        <div class="stat-card">
+          <div class="stat-icon si-blue"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/></svg></div>
+          <div class="stat-info">
+            <div class="stat-label">Total RDV</div>
+            <div class="stat-num" id="s-total">{{ rvds|length}}</div>
+            <div class="stat-change up">▲ 12% ce mois</div>
+          </div>
+        </div>
+       
+      
+        <div class="stat-card">
+          <div class="stat-icon si-green"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="stat-info">
+            <div class="stat-label">Confirmés</div>
+            <div class="stat-num" id="s-confirme">{{ rvc|length }}</div>
+            <div class="stat-change up">▲ 18% ce mois</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-orange"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="stat-info">
+            <div class="stat-label">En attente</div>
+            <div class="stat-num" id="s-attente">{{ rve|length }}</div>
+            <div class="stat-change down">▼ 5% ce mois</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-red"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+          <div class="stat-info">
+            <div class="stat-label">Annulés</div>
+            <div class="stat-num" id="s-annule">{{ rva|length }}</div>
+            <div class="stat-change down">▼ 8% ce mois</div>
+          </div>
+        </div>
+       
+      </div>
+       
+      <!-- MIDDLE ROW: CHART + CALENDAR -->
+      <div class="mid-row">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Aperçu des rendez-vous</span>
+            <select class="period-select"><option>Ce mois ▾</option><option>Semaine</option><option>Année</option></select>
+          </div>
+          <div class="card-body">
+            <canvas id="rdvChart" height="180">
+              {% for rdv in rdvs %}
+                  <hr>
+                  {{rdv.institution}}
+                  <hr>
+              {% endfor %}
+            </canvas>
+
+          </div>
+        </div>
+        <div class="calendar-card">
+          <div class="cal-header">
+            <span class="cal-month" id="cal-month-label">Mai 2026</span>
+            <div class="cal-nav">
+              <button onclick="changeMonth(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <button onclick="changeMonth(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+            </div>
+          </div>
+          <div class="cal-grid">
+            <div class="cal-days-header">
+              <div class="cal-day-label">Lun</div><div class="cal-day-label">Mar</div>
+              <div class="cal-day-label">Mer</div><div class="cal-day-label">Jeu</div>
+              <div class="cal-day-label">Ven</div><div class="cal-day-label">Sam</div>
+              <div class="cal-day-label">Dim</div>
+            </div>
+            <div class="cal-days" id="cal-days"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLE: PROCHAINS RDV -->
+      <div class="table-card">
+        <div class="table-header">
+          <span class="card-title">Prochains rendez-vous</span>
+          <button class="btn-voir-tout" onclick="showSection('mes-rdv')">Voir tout</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>HEURE</th><th>SERVICE</th><th>CLIENT</th><th>STATUT</th><th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody id="rdv-tbody">
+               {% for rdv in rdvs %}
+                  <th>
+                  {{ rdv.date_heure }}
+                  </th>
+                   <th>
+                  {{ rdv.institution }}
+                  </th>
+                   <th>
+                  {{ rdv.date_heure }}
+                  </th>
+                {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECTION: MES RDV -->
+    <div id="section-mes-rdv" style="display:none">
+      <div class="table-card">
+        <div class="table-header">
+          <span class="card-title">Tous mes Rendez-vous</span>
+          <button class="btn-new" onclick="openModal('modal-creer')">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nouveau RDV
+          </button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>HEURE</th><th>SERVICE</th><th>CLIENT</th><th>DATE</th><th>STATUT</th><th>ACTIONS</th></tr>
+          </thead>
+          <tbody id="rdv-tbody-all"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECTION: CALENDRIER -->
+    <div id="section-calendrier" style="display:none">
+      <div class="card">
+        <div class="card-header"><span class="card-title">📅 Vue Calendrier</span></div>
+        <div class="card-body" style="min-height:300px;display:flex;align-items:center;justify-content:center;color:var(--muted)">
+          Vue calendrier complète — bientôt disponible
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── MODAL: CRÉER RDV ── -->
+<div class="modal-overlay" id="modal-creer" onclick="closeModalOutside(event,'modal-creer')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Créer un Rendez-vous</h3>
+      <button class="modal-close" onclick="closeModal('modal-creer')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+    <div class="field-row">
+      <div class="field-group"><label>Nom</label><input id="c-nom" placeholder="Votre nom"/></div>
+      <div class="field-group"><label>Prénom</label><input id="c-prenom" placeholder="Votre prénom"/></div>
+    </div>
+    <div class="field-group"><label>Institution / Service</label>
+      {{ Cform.institution }}
+    </div>
+    <div class="field-row">
+      <div class="field-group"><label>Date</label>{{ Cform.date }}</div>
+      <div class="field-group"><label>Heure</label>
+        {{ Cform.heure }}
+      </div>
+    </div>
+    <div class="field-group"><label>Motif</label>{{ Cform.motif }}</div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-creer')">Annuler</button>
+      <button class="btn-confirm" type="submit" >Confirmer</button>
+    </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── MODAL: MODIFIER RDV ── -->
+<div class="modal-overlay" id="modal-modifier" onclick="closeModalOutside(event,'modal-modifier')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Modifier le Rendez-vous</h3>
+      <button class="modal-close" onclick="closeModal('modal-modifier')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+    <div class="field-row">
+      <div class="field-group"><label>Date</label>{{Mform.date}}</div>
+      <div class="field-group"><label>Heure</label>
+        {{Mform.date}}
+      </div>
+    </div>
+    <div class="field-group"><label>Service</label>
+     {{ Mform.institution }}
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-modifier')">Annuler</button>
+      <button class="btn-confirm" type="submit">Enregistrer</button>
+    </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── MODAL: ANNULER RDV ── -->
+<div class="modal-overlay" id="modal-annuler" onclick="closeModalOutside(event,'modal-annuler')">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h3>Annuler le Rendez-vous</h3>
+      <button class="modal-close" onclick="closeModal('modal-annuler')">✕</button>
+    </div>
+    <p style="color:var(--muted);font-size:.88rem;line-height:1.55">Êtes-vous sûr de vouloir annuler ce rendez-vous ? Cette action est irréversible.</p>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-annuler')">Non, garder</button>
+      <button class="btn-danger" onclick="confirmerAnnulation()">Oui, annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: VOIR RDV ── -->
+<div class="modal-overlay" id="modal-voir" onclick="closeModalOutside(event,'modal-voir')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Détails du Rendez-vous</h3>
+      <button class="modal-close" onclick="closeModal('modal-voir')">✕</button>
+    </div>
+    <div id="voir-content" style="font-size:.88rem;color:var(--text);line-height:2"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-voir')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+let rdvList = [
+  {id:1,heure:'09:00',service:'Consultation générale',client:'Martin Bernard',date:'2026-05-15',statut:'confirmé',color:'#6366f1'},
+  {id:2,heure:'10:30',service:'Bilan de santé',client:'Sophie Martin',date:'2026-05-15',statut:'en attente',color:'#f59e0b'},
+  {id:3,heure:'14:00',service:'Consultation spécialisée',client:'Lucas Moreau',date:'2026-05-15',statut:'en attente',color:'#22c55e'},
+  {id:4,heure:'16:00',service:'Suivi et contrôle',client:'Chloé Dubois',date:'2026-05-20',statut:'annulé',color:'#3b82f6'},
+  {id:5,heure:'09:30',service:'Démarche administrative',client:'Ali Ould',date:'2026-05-22',statut:'confirmé',color:'#8b5cf6'},
+];
+let editId=null, cancelId=null, nextId=6;
+
+function initials(name){return name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)}
+function badgeClass(s){return s==='confirmé'?'badge-green':s==='en attente'?'badge-orange':'badge-red'}
+function badgeLabel(s){return s==='confirmé'?'● Confirmé':s==='en attente'?'● En attente':'● Annulé'}
+function svcIcon(s){
+  const icons={'Consultation générale':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>','Bilan de santé':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>','Consultation spécialisée':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>','Suivi et contrôle':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>','Démarche administrative':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'};
+  return icons[s]||icons['Consultation générale'];
+}
+
+function renderTable(data,tbodyId,showDate=false){
+  const tb=document.getElementById(tbodyId);
+  if(!tb)return;
+  if(!data.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">Aucun rendez-vous</td></tr>';return;}
+  tb.innerHTML=data.map(r=>`
+    <tr>
+      <td class="time-cell">${r.heure}</td>
+      <td><div class="service-cell">
+        <div class="service-icon">${svcIcon(r.service)}</div>
+        ${r.service}
+      </div></td>
+      <td><div class="client-cell">
+        <div class="client-av" style="background:${r.color}">${initials(r.client)}</div>
+        ${r.client}
+      </div></td>
+      ${showDate?`<td>${r.date}</td>`:''}
+      <td><span class="badge ${badgeClass(r.statut)}">${r.statut}</span></td>
+      <td><div class="actions-cell">
+        <button class="action-btn" title="Voir" onclick="voirRdv(${r.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="action-btn" title="Modifier" onclick="modifierRdv(${r.id})" ${r.statut==='annulé'?'disabled style="opacity:.4"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        <button class="action-btn del" title="Annuler" onclick="annulerRdv(${r.id})" ${r.statut==='annulé'?'disabled style="opacity:.4"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function updateStats(){
+  document.getElementById('s-total').textContent=rdvList.length;
+  document.getElementById('s-confirme').textContent=rdvList.filter(r=>r.statut==='confirmé').length;
+  document.getElementById('s-attente').textContent=rdvList.filter(r=>r.statut==='en attente').length;
+  document.getElementById('s-annule').textContent=rdvList.filter(r=>r.statut==='annulé').length;
+}
+
+function renderAll(){
+  renderTable(rdvList.slice(0,4),'rdv-tbody',false);
+  renderTable(rdvList,'rdv-tbody-all',true);
+  updateStats();
+}
+
+// ── SECTIONS ──
+function showSection(name){
+  ['dashboard','mes-rdv','calendrier'].forEach(s=>{
+    document.getElementById('section-'+s).style.display=s===name?'':'none';
+  });
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const map={'dashboard':0,'calendrier':1,'mes-rdv':3};
+  document.querySelectorAll('.nav-item')[map[name]||0]?.classList.add('active');
+}
+
+// ── MODALS ──
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function closeModalOutside(e,id){if(e.target.id===id)closeModal(id)}
+
+function voirRdv(id){
+  const r=rdvList.find(x=>x.id===id);if(!r)return;
+  document.getElementById('voir-content').innerHTML=`
+    <div><b>Service :</b> ${r.service}</div>
+    <div><b>Client :</b> ${r.client}</div>
+    <div><b>Date :</b> ${r.date}</div>
+    <div><b>Heure :</b> ${r.heure}</div>
+    <div><b>Statut :</b> <span class="badge ${badgeClass(r.statut)}">${r.statut}</span></div>`;
+  openModal('modal-voir');
+}
+function modifierRdv(id){editId=id;const r=rdvList.find(x=>x.id===id);document.getElementById('m-date').value=r.date;document.getElementById('m-heure').value=r.heure;document.getElementById('m-service').value=r.service;openModal('modal-modifier')}
+function annulerRdv(id){cancelId=id;openModal('modal-annuler')}
+
+function sauvegarderModif(){
+  if(!editId)return;
+  const r=rdvList.find(x=>x.id===editId);
+  r.date=document.getElementById('m-date').value;
+  r.heure=document.getElementById('m-heure').value;
+  r.service=document.getElementById('m-service').value;
+  closeModal('modal-modifier');renderAll();toast('✅ Rendez-vous modifié');
+}
+
+function confirmerAnnulation(){
+  if(!cancelId)return;
+  rdvList.find(x=>x.id===cancelId).statut='annulé';
+  closeModal('modal-annuler');renderAll();toast('❌ Rendez-vous annulé');
+}
+function creerRdv(){
+  const svc=document.getElementById('c-service').value;
+  const date=document.getElementById('c-date').value;
+  const heure=document.getElementById('c-heure').value;
+  const nom=document.getElementById('c-nom').value.trim();
+  const prenom=document.getElementById('c-prenom').value.trim();
+  if(!svc||!date||!nom||!prenom){alert('Veuillez remplir tous les champs obligatoires.');return;}
+  const colors=['#6366f1','#22c55e','#f59e0b','#3b82f6','#8b5cf6','#ec4899'];
+  rdvList.push({id:nextId++,heure,service:svc,client:`${prenom} ${nom}`,date,statut:'en attente',color:colors[Math.floor(Math.random()*colors.length)]});
+  closeModal('modal-creer');
+  document.getElementById('c-nom').value='';document.getElementById('c-prenom').value='';
+  document.getElementById('c-service').value='';document.getElementById('c-date').value='';
+  renderAll();toast('✅ Rendez-vous créé avec succès !');
+}
+
+// ── TOAST ──
+function toast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2800);
+}
+
+// ── CHART ──
+function initChart(){
+  const ctx=document.getElementById('rdvChart').getContext('2d');
+  new Chart(ctx,{type:'line',data:{
+    labels:['1 Mai','8 Mai','15 Mai','22 Mai','29 Mai'],
+    datasets:[{
+      data:[15,22,18,30,42],
+      borderColor:'#415F89',backgroundColor:'rgba(65,95,137,.1)',
+      tension:.4,fill:true,pointBackgroundColor:'#1A3350',
+      pointRadius:4,pointHoverRadius:6,borderWidth:2.5,
+    }]
+  },options:{
+    responsive:true,plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'#1A3350',titleColor:'white',bodyColor:'rgba(255,255,255,.8)',
+      padding:10,displayColors:false,
+      callbacks:{title:i=>`${i[0].parsed.y} RDV`,label:i=>i.label}
+    }},
+    scales:{x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:11}}},
+            y:{grid:{color:'#f1f5f9'},ticks:{color:'#94a3b8',font:{size:11}},beginAtZero:true,max:50}}
+  }});
+}
+
+// ── CALENDAR ──
+let calYear=2026,calMonth=4;// May = 4 (0-indexed)
+const monthNames=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+function buildCalendar(){
+  document.getElementById('cal-month-label').textContent=`${monthNames[calMonth]} ${calYear}`;
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const offset=(firstDay===0)?6:firstDay-1;
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const daysInPrev=new Date(calYear,calMonth,0).getDate();
+  const today=new Date();
+  const evDays={5:'has-event',8:'has-event',12:'has-event',15:'has-event today-event',20:'has-event-orange',22:'has-event',29:'has-event-yellow'};
+  let html='';
+  for(let i=0;i<offset;i++){
+    const d=daysInPrev-offset+1+i;
+    html+=`<div class="cal-day other-month">${d}</div>`;
+  }
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=today.getDate()===d&&today.getMonth()===calMonth&&today.getFullYear()===calYear;
+    const cls=`cal-day${isToday?' today':''}${evDays[d]?' '+evDays[d]:''}`;
+    html+=`<div class="${cls}">${d}</div>`;
+  }
+  const remaining=42-(offset+daysInMonth);
+  for(let d=1;d<=remaining;d++) html+=`<div class="cal-day other-month">${d}</div>`;
+  document.getElementById('cal-days').innerHTML=html;
+}
+function changeMonth(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}else if(calMonth<0){calMonth=11;calYear--;}buildCalendar();}
+
+
+// ── DARK MODE ──
+function toggleDark(){
+  const isDark = document.body.classList.toggle('dark');
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  document.getElementById('theme-icon').innerHTML = isDark
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+}
+// Apply saved theme on load
+if(localStorage.getItem('theme')==='dark'){
+  document.body.classList.add('dark');
+  document.getElementById('theme-icon').innerHTML='<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+}
+
+// ── INIT ──
+renderAll();initChart();buildCalendar();
+</script>
+</body>
+</html>

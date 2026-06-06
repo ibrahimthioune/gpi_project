@@ -1,0 +1,230 @@
+/* ── AUTH PAGES SHARED STYLES ── */
+
+.auth-card {
+  width: 920px;
+  min-height: 600px;
+}
+
+/* ── RIGHT PANEL AUTH ── */
+.auth-right {
+  padding: 36px 44px;
+  overflow-y: auto;
+  justify-content: flex-start;
+}
+
+/* ── TABS ── */
+.auth-tabs {
+  display: flex;
+  border-bottom: 2px solid #e2e8f0;
+  margin-bottom: 24px;
+  gap: 0;
+}
+
+.tab-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 14px 0;
+  font-size: 0.95rem;
+  font-family: 'Lato', sans-serif;
+  font-weight: 500;
+  color: #6b7f99;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.25s;
+  letter-spacing: 0.01em;
+}
+
+.tab-btn::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0; right: 0;
+  height: 2px;
+  background: #1A3350;
+  transform: scaleX(0);
+  transition: transform 0.28s cubic-bezier(0.22,1,0.36,1);
+}
+
+.tab-btn.active {
+  color: #1A3350;
+  font-weight: 700;
+}
+
+.tab-btn.active::after {
+  transform: scaleX(1);
+}
+
+/* ── FORM ── */
+.auth-form {
+  animation: fadeIn 0.3s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.form-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a2a3a;
+  margin-bottom: 4px;
+}
+
+.form-subtitle {
+  font-size: 0.84rem;
+  color: #6b7f99;
+  margin-bottom: 22px;
+  font-weight: 300;
+}
+
+/* ── FIELD ── */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+}
+
+.field-group label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1a2a3a;
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
+
+.field-group input {
+  padding: 11px 14px;
+  border: 1.5px solid #d1dae8;
+  border-radius: 9px;
+  font-size: 0.88rem;
+  font-family: 'Lato', sans-serif;
+  color: #1a2a3a;
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(6px);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+.field-group input:focus {
+  border-color: #415F89;
+  box-shadow: 0 0 0 3px rgba(65,95,137,0.12);
+  background: rgba(255,255,255,0.92);
+}
+
+.field-group input::placeholder {
+  color: #b0bccf;
+}
+
+/* Row for 2 fields side by side */
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* ── PRIMARY BUTTON ── */
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  background: #1A3350;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-family: 'Lato', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.22s, transform 0.15s, box-shadow 0.22s;
+  box-shadow: 0 4px 16px rgba(26,51,80,0.25);
+}
+
+.btn-primary:hover {
+  background: #415F89;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(26,51,80,0.32);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* ── SWITCH TEXT ── */
+.switch-text {
+  font-size: 0.82rem;
+  color: #6b7f99;
+  text-align: center;
+  margin-top: 14px;
+}
+
+.switch-text span {
+  color: #415F89;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── ALERTS ── */
+.alert-success {
+  background: rgba(190, 235, 210, 0.7);
+  border: 1px solid #7ecba1;
+  color: #1a5c36;
+  padding: 11px 16px;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  margin-bottom: 18px;
+  backdrop-filter: blur(6px);
+  animation: fadeIn 0.3s ease both;
+}
+
+.alert-error {
+  background: rgba(255, 220, 220, 0.7);
+  border: 1px solid #f5a0a0;
+  color: #7a1a1a;
+  padding: 11px 16px;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  margin-bottom: 18px;
+  backdrop-filter: blur(6px);
+  animation: fadeIn 0.3s ease both;
+}
+
+/* ── ADMIN SPECIFIC ── */
+.admin-right {
+  justify-content: center;
+}
+
+.admin-icon-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.admin-icon {
+  width: 64px; height: 64px;
+  background: #BECBEA;
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid rgba(65,95,137,0.2);
+}
+
+.admin-icon svg {
+  width: 32px; height: 32px;
+}
+
+.admin-form {
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .auth-card { min-height: unset; }
+  .auth-right { padding: 28px 20px; }
+  .field-row { grid-template-columns: 1fr; }
+  .admin-form { max-width: 100%; }
+}

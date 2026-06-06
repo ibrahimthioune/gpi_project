@@ -1,0 +1,306 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&family=Cormorant+Garamond:ital,wght@1,400;1,600&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --navy: #1A3350;
+  --navy-mid: #415F89;
+  --navy-light: #7599C8;
+  --icon-bg: #BECBEA;
+  --cream: #eef2f8;
+  --cream-light: #f4f7fc;
+  --text-dark: #1a2a3a;
+  --text-muted: #6b7f99;
+  --white: #ffffff;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Lato', sans-serif;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+  position: relative;
+  /* ضع مسار صورتك هنا */
+  background-image: url('b4.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  /* لون الخلفية الافتراضي */
+  background-color: #BECBEA;
+}
+
+/* طبقة Glass UI فوق الخلفية */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(190, 203, 234, 0.35);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 0;
+}
+
+.bg-image { display: none; }
+
+/* Main card container */
+.main-card {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  width: 860px;
+  max-width: 95vw;
+  min-height: 540px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(26, 51, 80, 0.3), 0 8px 20px rgba(0,0,0,0.12);
+  border: 1px solid rgba(255,255,255,0.35);
+  animation: cardReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(30px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── LEFT PANEL (#1A3350 glass) ── */
+.left-panel {
+  width: 42%;
+  background: linear-gradient(160deg, rgba(65,95,137,0.88) 0%, rgba(26,51,80,0.92) 55%, rgba(15,35,60,0.95) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-right: 1px solid rgba(255,255,255,0.12);
+  padding: 50px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.left-panel::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+}
+
+.left-panel::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: -40px;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  background: rgba(117,153,200,0.12);
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.logo-icon {
+  width: 40px; height: 40px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.logo-icon svg {
+  width: 20px; height: 20px;
+  fill: none; stroke: white; stroke-width: 1.8;
+}
+
+.brand-name {
+  font-family: 'Lato', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: white;
+  letter-spacing: 0.02em;
+}
+
+.left-headline {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.left-headline h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: white;
+  line-height: 1.2;
+  margin-bottom: 18px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.left-headline p {
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.80);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+/* Dots indicator */
+.dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 36px;
+}
+
+.dot {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.35);
+  transition: all 0.3s;
+}
+
+.dot.active {
+  width: 28px;
+  background: white;
+}
+
+.dot:not(.active) {
+  width: 8px;
+}
+
+/* ── RIGHT PANEL (glass light blue) ── */
+.right-panel {
+  width: 58%;
+  background: rgba(244, 247, 252, 0.75);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  padding: 50px 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.welcome-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--navy-mid);
+  margin-bottom: 10px;
+}
+
+.right-panel h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+
+.right-panel .subtitle {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 36px;
+  font-weight: 300;
+}
+
+/* Profile cards grid */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.profile-card {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 14px;
+  padding: 34px 22px;
+  cursor: pointer;
+  text-decoration: none;
+  display: block;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(65,95,137,0.07), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.profile-card:hover {
+  border-color: var(--navy-mid);
+  box-shadow: 0 8px 24px rgba(26, 51, 80, 0.18);
+  transform: translateY(-3px);
+}
+
+.profile-card:hover::before {
+  opacity: 1;
+}
+
+/* أيقونات البطاقتين بلون #415F89 */
+.card-icon {
+  width: 44px; height: 44px;
+  background: var(--icon-bg);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+  border: 1px solid rgba(65,95,137,0.2);
+}
+
+.card-icon svg {
+  width: 22px; height: 22px;
+  stroke: var(--navy-mid);
+  fill: none;
+  stroke-width: 1.7;
+}
+
+/* عنوان البطاقة - خط مختلف فقط للعناوين */
+.profile-card h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.profile-card p {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  font-weight: 300;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .main-card {
+    flex-direction: column;
+    min-height: unset;
+  }
+  .left-panel, .right-panel { width: 100%; }
+  .left-panel { padding: 36px 28px; }
+  .right-panel { padding: 36px 28px; }
+  .profile-grid { grid-template-columns: 1fr; }
+}
