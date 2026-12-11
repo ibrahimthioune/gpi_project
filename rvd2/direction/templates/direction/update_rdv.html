@@ -1,0 +1,164 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modifier le Rendez-vous</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --accent: #4f6fd4;
+      --bg: #f3f5fa;
+      --border: #e6eaf3;
+      --text: #111827;
+      --muted: #6b7a99;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+    .container { max-width: 600px; margin: 40px auto; padding: 20px; }
+    .card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 30px; }
+    h1 { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+    p { font-size: 0.85rem; color: var(--muted); margin-bottom: 30px; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.88rem; font-family: 'Inter', sans-serif; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .button-group { display: flex; gap: 10px; margin-top: 30px; }
+    button { padding: 10px 20px; border-radius: 8px; border: none; font-size: 0.85rem; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.15s; }
+    .btn-submit { background: var(--accent); color: white; flex: 1; }
+    .btn-submit:hover { background: #3557b8; }
+    .btn-cancel { background: white; border: 1.5px solid var(--border); color: var(--text); flex: 1; }
+    .btn-cancel:hover { border-color: var(--accent); color: var(--accent); }
+    .error-list { list-style: none; margin-top: 5px; }
+    .error-list li { font-size: 0.75rem; color: #ef4444; }
+    .form-error { background: #fdeaea; color: #c0282a; padding: 8px 10px; border-radius: 8px; font-size: 0.78rem; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <h1>Modifier le Rendez-vous</h1>
+    <p>Modifiez les détails de votre rendez-vous du {{ rdv.date }} à {{ rdv.heure }}</p>
+
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="form-group">
+        <label>Institution / Service</label>
+        {{ form.institution }}
+        {% if form.institution.errors %}
+          <ul class="error-list">
+            {% for error in form.institution.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          {{ form.date }}
+          {% if form.date.errors %}
+            <ul class="error-list">
+              {% for error in form.date.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+        <div class="form-group">
+          <label>Heure</label>
+          {{ form.heure }}
+          {% if form.heure.errors %}
+            <ul class="error-list">
+              {% for error in form.heure.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Motif</label>
+        {{ form.motif }}
+        {% if form.motif.errors %}
+          <ul class="error-list">
+            {% for error in form.motif.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <div class="button-group">
+        <a href="{% url 'direction:home_client' %}" class="btn-cancel" style="display: flex; align-items: center; justify-content: center; text-decoration: none;">Retour</a>
+        <button type="submit" class="btn-submit">Enregistrer les modifications</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const urlCreneaux = "{% url 'direction:creneaux_disponibles' %}";
+
+async function chargerCreneaux() {
+  const institution = document.getElementById('m-service')?.value || '';
+  const date = document.getElementById('m-date')?.value || '';
+  const select = document.getElementById('m-heure');
+  if (!select) return;
+
+  if (!institution || !date) {
+    select.innerHTML = '<option value="">--- Choisissez une institution et une date ---</option>';
+    return;
+  }
+
+  select.innerHTML = '<option value="">Chargement des créneaux…</option>';
+
+  try {
+    const response = await fetch(
+      `${urlCreneaux}?institution=${encodeURIComponent(institution)}&date=${encodeURIComponent(date)}`
+    );
+    const data = await response.json();
+    select.innerHTML = '';
+
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = data.creneaux.length
+      ? '-- Choisir une heure --'
+      : 'Aucun créneau disponible pour cette date';
+    select.appendChild(placeholder);
+
+    data.creneaux.forEach((creneau) => {
+      const option = document.createElement('option');
+      option.value = creneau.valeur;
+      option.textContent = creneau.label;
+      select.appendChild(option);
+    });
+  } catch (error) {
+    select.innerHTML = '<option value="">Erreur de chargement des créneaux</option>';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const institution = document.getElementById('m-service');
+  const date = document.getElementById('m-date');
+  const heure = document.getElementById('m-heure');
+
+  if (institution) institution.addEventListener('change', chargerCreneaux);
+  if (date) date.addEventListener('change', chargerCreneaux);
+
+  if (heure && !heure.value) chargerCreneaux();
+});
+</script>
+
+</body>
+</html>

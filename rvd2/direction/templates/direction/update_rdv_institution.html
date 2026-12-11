@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modifier le Rendez-vous</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --accent: #4f6fd4;
+      --bg: #f3f5fa;
+      --border: #e6eaf3;
+      --text: #111827;
+      --muted: #6b7a99;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+    .container { max-width: 600px; margin: 40px auto; padding: 20px; }
+    .card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 30px; }
+    h1 { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+    p { font-size: 0.85rem; color: var(--muted); margin-bottom: 30px; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.88rem; font-family: 'Inter', sans-serif; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .button-group { display: flex; gap: 10px; margin-top: 30px; }
+    button { padding: 10px 20px; border-radius: 8px; border: none; font-size: 0.85rem; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.15s; }
+    .btn-submit { background: var(--accent); color: white; flex: 1; }
+    .btn-submit:hover { background: #3557b8; }
+    .btn-cancel { background: white; border: 1.5px solid var(--border); color: var(--text); flex: 1; }
+    .btn-cancel:hover { border-color: var(--accent); color: var(--accent); }
+    .error-list { list-style: none; margin-top: 5px; }
+    .error-list li { font-size: 0.75rem; color: #ef4444; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <h1>Repondre aux demandes de Rendez-vous</h1>
+    <p> les détails de votre rendez-vous du {{ rdv.date }} à {{ rdv.heure }}</p>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label>Statut</label>
+        {{ form.statut }}
+        {% if form.statut.errors %}
+          <ul class="error-list">
+            {% for error in form.statut.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        </div>
+
+      <div class="button-group">
+        <a href="{% url 'institution:home_institution' pk=rdv.institution.pk %}" class="btn-cancel" style="display: flex; align-items: center; justify-content: center; text-decoration: none;">Retour</a>
+        <button type="submit" class="btn-submit">Enregistrer les modifications</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>
+    

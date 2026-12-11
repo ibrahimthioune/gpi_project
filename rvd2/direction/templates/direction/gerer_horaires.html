@@ -1,0 +1,196 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mes horaires – RDV Intelligent</title>
+  <style>
+    :root {
+      --navy: #0f1f3d;
+      --active: #2d4a8a;
+      --accent: #4f6fd4;
+      --green: #22c48a;
+      --bg: #f3f5fa;
+      --border: #e6eaf3;
+      --text: #111827;
+      --muted: #6b7a99;
+      --red: #ef4444;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', Arial, sans-serif; background: var(--bg); color: var(--text); }
+    .topbar { background: var(--navy); color: white; padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .topbar h1 { font-size: 1.25rem; font-weight: 700; }
+    .topbar p { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-top: 3px; }
+    .topbar-actions { display: flex; gap: 10px; }
+    .topbar a { color: white; text-decoration: none; font-size: 0.82rem; font-weight: 600; padding: 8px 14px; border: 1.5px solid rgba(255,255,255,0.25); border-radius: 8px; }
+    .topbar a:hover { background: var(--active); }
+    .content { max-width: 1100px; margin: 0 auto; padding: 28px 24px 40px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+    .card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .card .hint { font-size: 0.8rem; color: var(--muted); margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { padding: 9px 10px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--muted); text-align: left; background: #f9fafc; }
+    tbody td { padding: 10px; font-size: 0.83rem; border-bottom: 1px solid var(--border); }
+    .badge-closed { color: #c0282a; background: #fdeaea; padding: 3px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+    .badge-open { color: #18a876; background: #e6f9f2; padding: 3px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; }
+    .form-group input, .form-group select { width: 100%; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.85rem; font-family: inherit; outline: none; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+    .checkbox { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; font-weight: 600; }
+    .checkbox input { width: auto; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn { padding: 9px 16px; border-radius: 8px; font-size: 0.83rem; font-weight: 600; cursor: pointer; border: none; font-family: inherit; }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { background: #3557b8; }
+    .btn-danger { background: white; color: #c0282a; border: 1.5px solid #f3c2c2; padding: 5px 10px; font-size: 0.75rem; }
+    .btn-danger:hover { background: #fdeaea; }
+    .form-error { background: #fdeaea; color: #c0282a; padding: 8px 10px; border-radius: 8px; font-size: 0.78rem; margin-bottom: 10px; }
+    .empty { font-size: 0.82rem; color: var(--muted); padding: 14px 0; }
+    .divider { height: 1px; background: var(--border); margin: 22px 0; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <h1>Mes horaires 🕒</h1>
+    <p>{{ institution.nom }} — définissez les créneaux proposés aux clients</p>
+  </div>
+  <div class="topbar-actions">
+    <a href="{% url 'institution:home_institution' institution.pk %}">← Tableau de bord</a>
+    <a href="{% url 'Compte:logout_institution' %}">Déconnexion</a>
+  </div>
+</header>
+
+<div class="content">
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Planning hebdomadaire</h2>
+        <p class="hint">Les jours marqués « Fermé » ne proposent aucun créneau.</p>
+        <table>
+          <thead>
+            <tr><th>Jour</th><th>Horaires</th><th>Créneau</th></tr>
+          </thead>
+          <tbody>
+            {% for jour, libelle, horaire in planning %}
+              <tr>
+                <td>{{ libelle }}</td>
+                <td>
+                  {% if horaire and horaire.actif %}
+                    <span class="badge-open">{{ horaire.heure_debut|time:"H:i" }} – {{ horaire.heure_fin|time:"H:i" }}</span>
+                  {% else %}
+                    <span class="badge-closed">Fermé</span>
+                  {% endif %}
+                </td>
+                <td>{% if horaire and horaire.actif %}{{ horaire.duree_creneau }} min{% else %}—{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Configurer un jour</h2>
+        <p class="hint">Enregistrer un jour existant le met à jour.</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="horaire">
+          {% if form_horaire.non_field_errors %}
+            <div class="form-error">{{ form_horaire.non_field_errors }}</div>
+          {% endif %}
+          <div class="form-group">
+            <label for="{{ form_horaire.jour_semaine.id_for_label }}">Jour</label>
+            {{ form_horaire.jour_semaine }}
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="{{ form_horaire.heure_debut.id_for_label }}">Début</label>
+              {{ form_horaire.heure_debut }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form_horaire.heure_fin.id_for_label }}">Fin</label>
+              {{ form_horaire.heure_fin }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="{{ form_horaire.duree_creneau.id_for_label }}">Durée d'un créneau (minutes)</label>
+            {{ form_horaire.duree_creneau }}
+            {% if form_horaire.duree_creneau.errors %}
+              <div class="form-error">{{ form_horaire.duree_creneau.errors }}</div>
+            {% endif %}
+          </div>
+          <div class="form-group checkbox">
+            {{ form_horaire.actif }}
+            <label for="{{ form_horaire.actif.id_for_label }}" style="margin:0;">Ouvrir ce jour</label>
+          </div>
+          <button class="btn btn-primary" type="submit">Enregistrer l'horaire</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Fermetures ponctuelles</h2>
+      <p class="hint">Bloquez une journée entière ou un seul créneau (ex. jour férié, formation).</p>
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="indisponibilite">
+        {% if form_indisponibilite.non_field_errors %}
+          <div class="form-error">{{ form_indisponibilite.non_field_errors }}</div>
+        {% endif %}
+        <div class="form-group">
+          <label for="{{ form_indisponibilite.date.id_for_label }}">Date</label>
+          {{ form_indisponibilite.date }}
+          {% if form_indisponibilite.date.errors %}
+            <div class="form-error">{{ form_indisponibilite.date.errors }}</div>
+          {% endif %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form_indisponibilite.heure.id_for_label }}">Heure (facultatif)</label>
+          {{ form_indisponibilite.heure }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form_indisponibilite.motif.id_for_label }}">Motif</label>
+          {{ form_indisponibilite.motif }}
+        </div>
+        <button class="btn btn-primary" type="submit">Bloquer</button>
+      </form>
+
+      <div class="divider"></div>
+      <h2 style="margin-bottom:12px;">Fermetures enregistrées</h2>
+
+      {% if indisponibilites %}
+        <table>
+          <thead><tr><th>Date</th><th>Heure</th><th>Motif</th><th></th></tr></thead>
+          <tbody>
+            {% for indispo in indisponibilites %}
+              <tr>
+                <td>{{ indispo.date }}</td>
+                <td>{% if indispo.heure %}{{ indispo.heure|time:"H:i" }}{% else %}Journée entière{% endif %}</td>
+                <td>{{ indispo.motif|default:"—" }}</td>
+                <td>
+                  <form method="post" style="margin:0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="supprimer_indisponibilite">
+                    <input type="hidden" name="pk" value="{{ indispo.pk }}">
+                    <button class="btn btn-danger" type="submit">Supprimer</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="empty">Aucune fermeture ponctuelle pour le moment.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

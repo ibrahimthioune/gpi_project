@@ -1,0 +1,122 @@
+{% extends "base/base_admin.html" %}
+{% block title %}{{ institution.nom }} — Administration{% endblock %}
+{% block nav_institutions %}active{% endblock %}
+{% block page_title %}{{ institution.nom }}{% endblock %}
+{% block page_subtitle %}Fiche détaillée de l'institution{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMB -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:.82rem;color:var(--muted)">
+  <a href="{% url 'institution_list' %}" style="color:var(--accent);text-decoration:none">Institutions</a>
+  <span>›</span>
+  <span>{{ institution.nom }}</span>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 340px;gap:20px">
+
+  <!-- LEFT -->
+  <div>
+    <!-- INFOS -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Informations générales</h2>
+        <div style="display:flex;gap:8px">
+          <a href="{% url 'institution_update' institution.pk %}" class="btn btn-outline btn-sm">
+            <svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+            Modifier
+          </a>
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete('{% url 'institution_delete' institution.pk %}','{{ institution.nom }}')">Supprimer</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          {% for label, value in details %}
+          <div style="border:1px solid var(--border);border-radius:9px;padding:12px 14px">
+            <div style="font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">{{ label }}</div>
+            <div style="font-size:.88rem;font-weight:500">{{ value|default:"—" }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% if institution.description %}
+        <div style="margin-top:16px;border:1px solid var(--border);border-radius:9px;padding:12px 14px">
+          <div style="font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Description</div>
+          <p style="font-size:.84rem;line-height:1.6;color:var(--text)">{{ institution.description }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- SERVICES -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Services proposés</h2>
+        <a href="{% url 'service_create' %}?institution={{ institution.pk }}" class="btn btn-outline btn-sm">+ Ajouter</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Service</th><th>Catégorie</th><th>Durée</th><th>Actif</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for svc in institution.services.all %}
+            <tr>
+              <td><strong>{{ svc.nom }}</strong></td>
+              <td><span class="badge badge-blue">{{ svc.categorie.nom }}</span></td>
+              <td>{{ svc.duree_minutes }} min</td>
+              <td>{% if svc.actif %}<span class="badge badge-green">Actif</span>{% else %}<span class="badge badge-gray">Inactif</span>{% endif %}</td>
+              <td>
+                <div class="actions-cell">
+                  <a href="{% url 'service_update' svc.pk %}" class="action-btn" title="Modifier">
+                    <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+                  </a>
+                  <button class="action-btn danger" onclick="confirmDelete('{% url 'service_delete' svc.pk %}','{{ svc.nom }}')">
+                    <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted)">Aucun service</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: STATS -->
+  <div>
+    <div class="card">
+      <div class="card-header"><h2>Statistiques</h2></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+        {% for stat in stats %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border);border-radius:9px">
+          <span style="font-size:.82rem;color:var(--muted)">{{ stat.label }}</span>
+          <strong style="font-size:1.1rem">{{ stat.value }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- DERNIERS RDV -->
+    <div class="card">
+      <div class="card-header"><h2>Derniers RDV</h2></div>
+      <div style="padding:0 4px">
+        {% for rdv in recent_rdv %}
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:.83rem;font-weight:600">{{ rdv.client.get_full_name }}</div>
+            <div style="font-size:.72rem;color:var(--muted)">{{ rdv.date|date:"d/m/Y" }} à {{ rdv.heure }}</div>
+          </div>
+          {% if rdv.statut == 'confirmé' %}<span class="badge badge-green">Confirmé</span>
+          {% elif rdv.statut == 'en_attente' %}<span class="badge badge-gray">En attente</span>
+          {% else %}<span class="badge badge-red">Annulé</span>{% endif %}
+        </div>
+        {% empty %}
+        <div style="padding:24px;text-align:center;color:var(--muted);font-size:.82rem">Aucun RDV récent</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

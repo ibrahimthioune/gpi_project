@@ -1,0 +1,133 @@
+{% extends "base/base_admin.html" %}
+{% block title %}{% if object %}Modifier{% else %}Nouveau{% endif %} Service — Administration{% endblock %}
+{% block nav_services %}active{% endblock %}
+{% block page_title %}{% if object %}Modifier le service{% else %}Nouveau service{% endif %}{% endblock %}
+{% block page_subtitle %}{% if object %}Modification de « {{ object.nom }} »{% else %}Créez un nouveau service{% endif %}{% endblock %}
+
+{% block content %}
+
+<div style="max-width:680px">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:.82rem;color:var(--muted)">
+    <a href="{% url 'service_list' %}" style="color:var(--accent);text-decoration:none">Services</a>
+    <span>›</span>
+    <span>{% if object %}{{ object.nom }}{% else %}Nouveau{% endif %}</span>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>{% if object %}Modifier{% else %}Créer{% endif %} un service</h2>
+      <a href="{% url 'service_list' %}" class="btn btn-outline btn-sm">← Retour</a>
+    </div>
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nom du service <span class="req">*</span></label>
+            <input type="text" name="nom" value="{{ form.nom.value|default:'' }}" class="form-control {% if form.nom.errors %}is-invalid{% endif %}" placeholder="Ex: Consultation générale" required/>
+            {% for err in form.nom.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label>Catégorie <span class="req">*</span></label>
+            <select name="categorie" class="form-control" required>
+              <option value="">— Sélectionner —</option>
+              {% for cat in form.categorie.field.queryset %}
+              <option value="{{ cat.pk }}" {% if form.categorie.value|stringformat:'s' == cat.pk|stringformat:'s' %}selected{% endif %}>{{ cat.nom }}</option>
+              {% endfor %}
+            </select>
+            {% for err in form.categorie.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label>Institution <span class="req">*</span></label>
+            <select name="institution" class="form-control" required>
+              <option value="">— Sélectionner —</option>
+              {% for inst in form.institution.field.queryset %}
+              <option value="{{ inst.pk }}" {% if form.institution.value|stringformat:'s' == inst.pk|stringformat:'s' %}selected{% endif %}>{{ inst.nom }}</option>
+              {% endfor %}
+            </select>
+            {% for err in form.institution.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label>Durée (minutes) <span class="req">*</span></label>
+            <input type="number" name="duree_minutes" value="{{ form.duree_minutes.value|default:30 }}" class="form-control" min="5" max="480" step="5" required/>
+            <span class="form-hint">Entre 5 et 480 minutes</span>
+          </div>
+          <div class="form-group">
+            <label>Capacité max. par créneau</label>
+            <input type="number" name="capacite" value="{{ form.capacite.value|default:1 }}" class="form-control" min="1" max="100"/>
+          </div>
+          <div class="form-group">
+            <label>Statut</label>
+            <select name="actif" class="form-control">
+              <option value="1" {% if form.actif.value %}selected{% endif %}>Actif</option>
+              <option value="0" {% if not form.actif.value %}selected{% endif %}>Inactif</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Description</label>
+            <textarea name="description" class="form-control" rows="3" placeholder="Décrivez ce service...">{{ form.description.value|default:'' }}</textarea>
+          </div>
+        </div>
+
+        <hr class="form-divider"/>
+        <div class="form-section-title">Horaires disponibles</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Heure d'ouverture</label>
+            <input type="time" name="heure_debut" value="{{ form.heure_debut.value|default:'08:00' }}" class="form-control"/>
+          </div>
+          <div class="form-group">
+            <label>Heure de fermeture</label>
+            <input type="time" name="heure_fin" value="{{ form.heure_fin.value|default:'17:00' }}" class="form-control"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Jours disponibles</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+            {% for jour in jours %}
+            <label style="display:flex;align-items:center;gap:5px;padding:6px 12px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:.8rem;font-weight:500;transition:all .15s"
+              id="label-{{ jour.value }}">
+              <input type="checkbox" name="jours" value="{{ jour.value }}"
+                {% if jour.value in selected_jours %}checked{% endif %}
+                onchange="toggleJourLabel(this)"
+                style="display:none"/>
+              {{ jour.label }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px">
+          <a href="{% url 'service_list' %}" class="btn btn-outline">Annuler</a>
+          <button type="submit" class="btn btn-primary">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            {% if object %}Enregistrer{% else %}Créer le service{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+// Style jour checkboxes
+document.querySelectorAll('input[name="jours"]').forEach(cb => toggleJourLabel(cb));
+
+function toggleJourLabel(cb) {
+  const lbl = cb.closest('label');
+  if (cb.checked) {
+    lbl.style.background = 'var(--active)';
+    lbl.style.color = 'white';
+    lbl.style.borderColor = 'var(--active)';
+  } else {
+    lbl.style.background = '';
+    lbl.style.color = '';
+    lbl.style.borderColor = '';
+  }
+}
+</script>
+{% endblock %}
+
+{% endblock %}

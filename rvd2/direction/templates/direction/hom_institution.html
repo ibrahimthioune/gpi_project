@@ -1,0 +1,416 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ institution.nom }} — Tableau de bord</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0f1f3d;
+      --active: #2d4a8a;
+      --accent: #4f6fd4;
+      --green: #22c48a;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --bg: #f3f5fa;
+      --border: #e6eaf3;
+      --text: #111827;
+      --muted: #6b7a99;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar { width: 240px; background: var(--navy); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 200; overflow-y: auto; color: white; }
+    .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .logo-box { width: 40px; height: 40px; background: var(--active); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+    .logo-box svg { width: 20px; height: 20px; stroke: white; stroke-width: 2; fill: none; }
+    .logo-text { font-size: 1rem; font-weight: 700; }
+    .logo-text span { font-weight: 300; opacity: 0.6; }
+    .sidebar-nav { flex: 1; padding: 12px 0; }
+    .nav-section { font-size: .63rem; font-weight: 700; text-transform: uppercase; color: rgba(255,255,255,.3); padding: 14px 18px 5px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 18px; background: none; border: none; border-left: 3px solid transparent; color: rgba(255,255,255,.55); font-size: .855rem; font-weight: 500; cursor: pointer; transition: all .17s; text-align: left; text-decoration: none; }
+    .nav-item:hover { color: white; background: rgba(255,255,255,.06); }
+    .nav-item.active { color: white; background: var(--active); border-left-color: #7ea4f0; }
+    .nav-item svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; flex-shrink: 0; }
+    .sidebar-bottom { padding: 12px 14px; border-top: 1px solid rgba(255,255,255,.1); }
+    .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--active); display: flex; align-items: center; justify-content: center; font-size: .66rem; font-weight: 700; color: white; flex-shrink: 0; }
+
+    /* Main */
+    .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 20px 28px; gap: 16px; border-bottom: 1px solid var(--border); background: white; }
+    .topbar-title h1 { font-size: 1.3rem; font-weight: 700; }
+    .topbar-title p { font-size: .81rem; color: var(--muted); margin-top: 3px; }
+    .content { padding: 24px 28px 32px; flex: 1; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; align-items: center; gap: 14px; }
+    .stat-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .stat-icon svg { width: 24px; height: 24px; stroke: white; stroke-width: 2; fill: none; }
+    .si-blue   { background: linear-gradient(135deg,#4f6fd4,#3557b8); }
+    .si-green  { background: linear-gradient(135deg,#22c48a,#18a876); }
+    .si-orange { background: linear-gradient(135deg,#f59e0b,#d97706); }
+    .si-red    { background: linear-gradient(135deg,#ef4444,#dc2626); }
+    .stat-label { font-size: .78rem; color: var(--muted); margin-bottom: 3px; }
+    .stat-num { font-size: 1.8rem; font-weight: 700; }
+
+    /* Cards */
+    .card { background: white; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+    .card-header h2 { font-size: .92rem; font-weight: 700; }
+    .card-body { padding: 16px 20px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .detail-item { border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; }
+    .detail-label { font-size: .72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+    .detail-value { font-size: .88rem; font-weight: 500; }
+
+    /* Table */
+    .table-card { background: white; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .table-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+    .card-title { font-size: .92rem; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { padding: 9px 20px; font-size: .65rem; font-weight: 700; text-transform: uppercase; color: var(--muted); text-align: left; background: #f9fafc; }
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:hover { background: #f9fafc; }
+    tbody td { padding: 13px 20px; font-size: .83rem; }
+
+    /* Badges */
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: .71rem; font-weight: 600; }
+    .badge-green  { background: #e6f9f2; color: #18a876; }
+    .badge-orange { background: #fff8e7; color: #b45309; }
+    .badge-red    { background: #fdeaea; color: #c0282a; }
+    .badge-blue   { background: #eef2fd; color: var(--accent); }
+
+    /* Actions */
+    .actions-cell { display: flex; gap: 6px; }
+    .action-btn { width: 30px; height: 30px; border-radius: 6px; border: 1.5px solid var(--border); background: white; display: flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none; transition: all .15s; }
+    .action-btn:hover { border-color: var(--accent); background: #eef2fd; }
+    .action-btn svg { width: 14px; height: 14px; stroke: var(--muted); stroke-width: 1.8; fill: none; }
+    .action-btn:hover svg { stroke: var(--accent); }
+    .action-btn.del:hover { border-color: var(--red); background: #fdeaea; }
+    .action-btn.del:hover svg { stroke: var(--red); }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+    .empty-state svg { width: 40px; height: 40px; stroke: var(--border); stroke-width: 1.5; fill: none; margin-bottom: 12px; }
+    .empty-state h3 { font-size: .92rem; color: var(--text); margin-bottom: 6px; }
+    .empty-state p { font-size: .8rem; }
+
+    /* Btn */
+    .btn-voir { padding: 6px 14px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px; font-size: .78rem; cursor: pointer; text-decoration: none; color: var(--text); }
+    .btn-voir:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-box">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+    </div>
+    <div class="logo-text">RDV<span>Intelligent</span></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">Navigation</div>
+    <a class="nav-item active" href="#" onclick="showSection('dashboard', this); return false;">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Tableau de bord
+    </a>
+    <a class="nav-item" href="#" onclick="showSection('tous-rdv', this); return false;">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Tous les RDV
+    </a>
+    <a class="nav-item" href="{% url 'institution:gerer_horaires' %}">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
+      Mes horaires
+    </a>
+    <div class="nav-section">Compte</div>
+    <a class="nav-item" href="{% url 'Compte:logout_institution' %}">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Déconnexion
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div style="display:flex;align-items:center;gap:9px;">
+      <div class="user-avatar">{{ institution.nom|slice:":2"|upper }}</div>
+      <div style="color:white;flex:1;min-width:0;">
+        <div style="font-weight:600;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ institution.nom }}</div>
+        <div style="font-size:.7rem;opacity:.6;">Institution</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>{{ institution.nom }} 🏛️</h1>
+      <p>{{ institution.get_type_institution_display }} — {{ institution.ville|default:"" }}</p>
+    </div>
+    <div style="font-size:.78rem;color:var(--muted);">{{ institution.email }}</div>
+  </header>
+
+  <div class="content">
+
+    <!-- Section : Tableau de bord -->
+    <div id="section-dashboard">
+
+      <!-- Statistiques -->
+      <div class="stats-grid">
+        <!-- Compteurs calculés via template tags -->
+        {% with rdvs_confirmes=rdvs|dictsortreversed:"statut" %}
+        <div class="stat-card">
+          <div class="stat-icon si-blue">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+          </div>
+          <div>
+            <div class="stat-label">Total RDV</div>
+            <div class="stat-num">{{ rdvs|length }}</div>
+          </div>
+        </div>
+        {% endwith %}
+        <div class="stat-card">
+          <div class="stat-icon si-green">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div>
+            <div class="stat-label">Confirmés</div>
+            <div class="stat-num" id="nb-confirmes">{{ rdvs_confirmes|length }}</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-orange">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div>
+            <div class="stat-label">En attente</div>
+            <div class="stat-num" id="nb-attente">{{ rdvs_attente|length }}</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-red">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </div>
+          <div>
+            <div class="stat-label">Annulés</div>
+            <div class="stat-num" id="nb-annules">{{ rdvs_annules|length }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille infos + aperçu -->
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;margin-bottom:24px;">
+
+        <!-- Infos institution -->
+        <div class="card">
+          <div class="card-header"><h2>Informations de l'institution</h2></div>
+          <div class="card-body">
+            <div class="detail-grid">
+              <div class="detail-item">
+                <div class="detail-label">Type</div>
+                <div class="detail-value">{{ institution.get_type_institution_display }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Email</div>
+                <div class="detail-value">{{ institution.email|default:"—" }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Téléphone</div>
+                <div class="detail-value">{{ institution.telephone|default:"—" }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Ville</div>
+                <div class="detail-value">{{ institution.ville|default:"—" }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Adresse</div>
+                <div class="detail-value">{{ institution.adresse|default:"—" }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Site web</div>
+                <div class="detail-value">
+                  {% if institution.site_web %}
+                    <a href="{{ institution.site_web }}" target="_blank" style="color:var(--accent);text-decoration:none;">{{ institution.site_web }}</a>
+                  {% else %}—{% endif %}
+                </div>
+              </div>
+            </div>
+            {% if institution.description %}
+            <div style="margin-top:12px;border:1px solid var(--border);border-radius:9px;padding:12px 14px;">
+              <div class="detail-label">Description</div>
+              <p style="font-size:.84rem;line-height:1.6;color:var(--text);margin-top:4px;">{{ institution.description }}</p>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Derniers RDV (aperçu) -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <h2>Derniers RDV</h2>
+            <a href="#" class="btn-voir" onclick="showSection('tous-rdv', null); return false;">Voir tous</a>
+          </div>
+          <div>
+            {% for rdv in rdvs|slice:":6" %}
+            <div style="padding:11px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:.83rem;font-weight:600;">{{ rdv.client.first_name }} {{ rdv.client.last_name }}</div>
+                <div style="font-size:.72rem;color:var(--muted);">{{ rdv.date }} à {{ rdv.heure }}</div>
+              </div>
+              {% if rdv.statut == 'CONFIRME' %}<span class="badge badge-green">Confirmé</span>
+              {% elif rdv.statut == 'EN_ATTENTE' %}<span class="badge badge-orange">En attente</span>
+              {% else %}<span class="badge badge-red">Annulé</span>{% endif %}
+            </div>
+            {% empty %}
+            <div style="padding:24px;text-align:center;color:var(--muted);font-size:.82rem;">Aucun rendez-vous</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Table récents -->
+      <div class="table-card">
+        <div class="table-header">
+          <span class="card-title">Rendez-vous récents</span>
+          <a href="#" class="btn-voir" onclick="showSection('tous-rdv', null); return false;">Voir tous</a>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th><th>Date</th><th>Heure</th><th>Motif</th><th>Statut</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rdv in rdvs|slice:":5" %}
+            <tr data-statut="{{ rdv.statut }}">
+              <td>
+                <div style="font-weight:600;">{{ rdv.client.first_name }} {{ rdv.client.last_name }}</div>
+                <div style="font-size:.72rem;color:var(--muted);">{{ rdv.client.email }}</div>
+              </td>
+              <td>{{ rdv.date }}</td>
+              <td>{{ rdv.heure }}</td>
+              <td>{{ rdv.motif }}</td>
+              <td>
+                <span class="badge {% if rdv.statut == 'CONFIRME' %}badge-green{% elif rdv.statut == 'EN_ATTENTE' %}badge-orange{% else %}badge-red{% endif %}">
+                  {{ rdv.get_statut_display }}
+                </span>
+              </td>
+              <td>
+                <div class="actions-cell">
+                  <a href="{% url 'institution:institution_update_rendezvous' rdv.pk %}" class="action-btn" title="Modifier">
+                    <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+                  </a>
+                  
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+                <h3>Aucun rendez-vous</h3>
+                <p>Aucun rendez-vous enregistré pour cette institution.</p>
+              </div>
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /section-dashboard -->
+
+    <!-- Section : Tous les RDV -->
+    <div id="section-tous-rdv" style="display:none;">
+      <div class="table-card">
+        <div class="table-header">
+          <span class="card-title">Tous les rendez-vous — {{ institution.nom }}</span>
+          <span style="font-size:.8rem;color:var(--muted);">{{ rdvs|length }} au total</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th><th>Date</th><th>Heure</th><th>Motif</th><th>Statut</th><th>Créé le</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rdv in rdvs %}
+            <tr data-statut="{{ rdv.statut }}">
+              <td>
+                <div style="font-weight:600;">{{ rdv.client.first_name }} {{ rdv.client.last_name }}</div>
+                <div style="font-size:.72rem;color:var(--muted);">{{ rdv.client.email }}</div>
+              </td>
+              <td>{{ rdv.date }}</td>
+              <td>{{ rdv.heure }}</td>
+              <td>{{ rdv.motif }}</td>
+              <td>
+                <span class="badge {% if rdv.statut == 'CONFIRME' %}badge-green{% elif rdv.statut == 'EN_ATTENTE' %}badge-orange{% else %}badge-red{% endif %}">
+                  {{ rdv.get_statut_display }}
+                </span>
+              </td>
+              <td style="font-size:.78rem;color:var(--muted);">{{ rdv.date_creation|date:"d/m/Y H:i" }}</td>
+              <td>
+                <div class="actions-cell">
+                  <a href="{% url 'institution:institution_update_rendezvous' rdv.pk %}" class="action-btn" title="Modifier">
+                    <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+                  </a>
+                  
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+                <h3>Aucun rendez-vous</h3>
+                <p>Aucun rendez-vous enregistré.</p>
+              </div>
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /section-tous-rdv -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+  function showSection(name, el) {
+    document.querySelectorAll('[id^="section-"]').forEach(s => {
+      s.style.display = s.id === 'section-' + name ? 'block' : 'none';
+    });
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.closest('.nav-item')?.classList.add('active');
+  }
+
+  // Calcul des compteurs via data-statut (évite des variables Django supplémentaires)
+  document.addEventListener('DOMContentLoaded', function () {
+    const rows = document.querySelectorAll('[data-statut]');
+    let confirmes = 0, attente = 0, annules = 0;
+    // Dédoublonner par pk si on affiche les mêmes rdvs dans deux tables
+    const seen = new Set();
+    rows.forEach(row => {
+      // Utilise l'URL du lien modifier comme identifiant unique de la ligne
+    //   const link = row.querySelector('.action-btn');
+    //   const key  = link ? link.href : Math.random();
+    //   if (seen.has(key)) return;
+    //   seen.add(key);
+    //   const s = row.dataset.statut;
+    //   if (s === 'CONFIRME')   confirmes++;
+    //   else if (s === 'EN_ATTENTE') attente++;
+    //   else                    annules++;
+    // });
+    document.getElementById('nb-confirmes').textContent = confirmes;
+    document.getElementById('nb-attente').textContent   = attente;
+    document.getElementById('nb-annules').textContent   = annules;
+  });
+</script>
+
+</body>
+</html>

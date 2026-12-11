@@ -1,0 +1,86 @@
+{% extends "base/base_admin.html" %}
+{% block title %}Services — Administration{% endblock %}
+{% block nav_services %}active{% endblock %}
+{% block page_title %}Services{% endblock %}
+{% block page_subtitle %}Gérez les services proposés par les institutions.{% endblock %}
+
+{% block content %}
+
+<div class="ph">
+  <div class="ph-left">
+    <h1>Services <span style="font-size:.9rem;color:var(--muted);font-weight:400">({{ page_obj.paginator.count }})</span></h1>
+  </div>
+  <div class="ph-right">
+    <a href="{% url 'service_create' %}" class="btn btn-primary">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nouveau service
+    </a>
+  </div>
+</div>
+
+<!-- FILTRES -->
+<div class="filter-row">
+  <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%">
+    <button type="submit" name="cat" value="" class="fbtn {% if not request.GET.cat %}active{% endif %}">Tous</button>
+    {% for cat in categories %}
+    <button type="submit" name="cat" value="{{ cat.pk }}" class="fbtn {% if request.GET.cat == cat.pk|stringformat:'s' %}active{% endif %}">{{ cat.nom }}</button>
+    {% endfor %}
+    <button type="submit" name="actif" value="1" class="fbtn {% if request.GET.actif == '1' %}active{% endif %}">Actifs</button>
+    <input type="text" name="q" value="{{ request.GET.q }}" class="filter-input" placeholder="Rechercher..." style="margin-left:auto;width:200px"/>
+    <button type="submit" class="btn btn-outline btn-sm">Filtrer</button>
+  </form>
+</div>
+
+<div class="card" style="margin-bottom:0">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Catégorie</th><th>Institution</th><th>Durée</th><th>RDV Total</th><th>Statut</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for svc in page_obj %}
+        <tr>
+          <td>
+            <div>
+              <div style="font-weight:600">{{ svc.nom }}</div>
+              {% if svc.description %}<div style="font-size:.72rem;color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ svc.description }}</div>{% endif %}
+            </div>
+          </td>
+          <td><span class="badge badge-blue">{{ svc.categorie.nom }}</span></td>
+          <td style="font-size:.82rem">{{ svc.institution.nom }}</td>
+          <td style="font-size:.82rem;color:var(--muted)">{{ svc.duree_minutes }} min</td>
+          <td><strong>{{ svc.rdv_count|default:0 }}</strong></td>
+          <td>
+            {% if svc.actif %}<span class="badge badge-green">Actif</span>
+            {% else %}<span class="badge badge-gray">Inactif</span>{% endif %}
+          </td>
+          <td>
+            <div class="actions-cell">
+              <a href="{% url 'service_update' svc.pk %}" class="action-btn" title="Modifier">
+                <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+              </a>
+              <button class="action-btn danger" onclick="confirmDelete('{% url 'service_delete' svc.pk %}','{{ svc.nom }}')">
+                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg><h3>Aucun service</h3><p>Créez votre premier service.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    <span class="pagination-info">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    <div class="pagination-btns">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="pag-btn">‹</a>{% endif %}
+      {% for num in page_obj.paginator.page_range %}<a href="?page={{ num }}" class="pag-btn {% if num == page_obj.number %}active{% endif %}">{{ num }}</a>{% endfor %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="pag-btn">›</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

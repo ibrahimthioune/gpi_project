@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}RDV Intelligent — Administration{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --navy:#0f1f3d; --navy2:#152640; --navy3:#1e3560;
+      --active:#2d4a8a; --accent:#4f6fd4;
+      --green:#22c48a; --red:#e74c3c; --orange:#f59e0b;
+      --white:#fff; --bg:#f3f5fa; --border:#e6eaf3;
+      --text:#111827; --muted:#6b7a99; --sw:240px;
+    }
+    html,body{height:100%;}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow-x:hidden;}
+
+    /* ─── SIDEBAR ─── */
+    .sidebar{width:var(--sw);background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;overflow-y:auto;}
+    .sb-brand{display:flex;align-items:center;gap:10px;padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.07);}
+    .sb-brand-icon{width:40px;height:40px;border-radius:10px;background:var(--active);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .sb-brand-icon svg{width:20px;height:20px;stroke:white;fill:none;stroke-width:1.8;}
+    .sb-brand-name{color:white;font-size:1rem;font-weight:700;letter-spacing:-.01em;}
+    .sb-brand-name span{font-weight:300;opacity:.6;}
+    .sb-nav{flex:1;padding:12px 0;}
+    .sb-section-label{font-size:.63rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.28);padding:14px 18px 5px;}
+    .sb-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 18px;background:none;border:none;border-left:3px solid transparent;color:rgba(255,255,255,.55);font-size:.855rem;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer;transition:all .17s;text-align:left;text-decoration:none;}
+    .sb-btn:hover{color:white;background:rgba(255,255,255,.06);}
+    .sb-btn.active{color:white;background:var(--active);border-left-color:#7ea4f0;font-weight:600;}
+    .sb-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0;}
+    .sb-badge{margin-left:auto;background:#e74c3c;color:white;font-size:.62rem;font-weight:700;border-radius:10px;padding:2px 7px;}
+    .sb-user{padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:9px;cursor:pointer;}
+    .sb-av{width:34px;height:34px;border-radius:50%;background:var(--active);border:2px solid #4f6fd4;display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:700;color:white;flex-shrink:0;}
+    .sb-user-info strong{display:block;color:white;font-size:.82rem;font-weight:600;}
+    .sb-user-info span{color:rgba(255,255,255,.4);font-size:.7rem;}
+    .sb-footer{display:flex;justify-content:space-around;align-items:center;padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);}
+    .sb-footer button{background:none;border:none;cursor:pointer;padding:6px;border-radius:7px;transition:background .15s;}
+    .sb-footer button:hover{background:rgba(255,255,255,.08);}
+    .sb-footer svg{width:16px;height:16px;stroke:rgba(255,255,255,.38);fill:none;stroke-width:1.8;display:block;}
+
+    /* ─── MAIN ─── */
+    .main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 28px 0;gap:16px;}
+    .topbar-left h1{font-size:1.4rem;font-weight:700;}
+    .topbar-left p{font-size:.81rem;color:var(--muted);margin-top:3px;}
+    .topbar-right{display:flex;align-items:center;gap:10px;}
+    .search-wrap{display:flex;align-items:center;gap:8px;background:white;border:1.5px solid var(--border);border-radius:9px;padding:8px 13px;width:260px;transition:border-color .2s;}
+    .search-wrap:focus-within{border-color:var(--accent);}
+    .search-wrap svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2;flex-shrink:0;}
+    .search-wrap input{border:none;outline:none;font-size:.81rem;font-family:'Inter',sans-serif;color:var(--text);background:transparent;width:100%;}
+    .search-wrap input::placeholder{color:#b8c4d8;}
+    .icon-btn{width:36px;height:36px;border-radius:9px;background:white;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:border-color .2s;}
+    .icon-btn:hover{border-color:var(--accent);}
+    .icon-btn svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:1.8;}
+    .icon-btn .dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#e74c3c;border:2px solid white;}
+    .user-pill{display:flex;align-items:center;gap:8px;background:white;border:1.5px solid var(--border);border-radius:9px;padding:5px 12px 5px 5px;cursor:pointer;transition:border-color .2s;}
+    .user-pill:hover{border-color:var(--accent);}
+    .user-pill .av{width:26px;height:26px;border-radius:7px;background:var(--active);color:white;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;}
+    .user-pill span{font-size:.81rem;font-weight:600;}
+
+    /* ─── CONTENT ─── */
+    .content{padding:20px 28px 32px;flex:1;}
+    .ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+    .ph-left h1{font-size:1.3rem;font-weight:700;}
+    .ph-left p{font-size:.8rem;color:var(--muted);margin-top:3px;}
+    .ph-right{display:flex;gap:8px;}
+
+    /* ─── ALERTS ─── */
+    .alert{padding:12px 16px;border-radius:10px;font-size:.83rem;font-weight:500;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+    .alert svg{width:16px;height:16px;fill:none;stroke-width:2;flex-shrink:0;}
+    .alert-success{background:#e6f9f2;border:1px solid #a7f0d0;color:#15704d;}
+    .alert-success svg{stroke:#15704d;}
+    .alert-error{background:#fdeaea;border:1px solid #fbb;color:#b91c1c;}
+    .alert-error svg{stroke:#b91c1c;}
+    .alert-info{background:#eef2fd;border:1px solid #c8d5f7;color:#3557b8;}
+    .alert-info svg{stroke:#3557b8;}
+
+    /* ─── BUTTONS ─── */
+    .btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9px;font-size:.83rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all .15s;border:none;text-decoration:none;white-space:nowrap;}
+    .btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;}
+    .btn-primary{background:var(--navy3);color:white;box-shadow:0 2px 8px rgba(30,53,96,.3);}
+    .btn-primary:hover{background:var(--active);}
+    .btn-success{background:#22c48a;color:white;}
+    .btn-success:hover{background:#18a876;}
+    .btn-danger{background:#e74c3c;color:white;}
+    .btn-danger:hover{background:#c0392b;}
+    .btn-outline{background:white;color:var(--text);border:1.5px solid var(--border);}
+    .btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+    .btn-sm{padding:6px 12px;font-size:.76rem;}
+
+    /* ─── CARDS ─── */
+    .card{background:white;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:20px;}
+    .card-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+    .card-header h2{font-size:.92rem;font-weight:700;}
+    .card-body{padding:20px;}
+
+    /* ─── TABLE ─── */
+    .table-wrap{overflow-x:auto;}
+    table{width:100%;border-collapse:collapse;}
+    thead th{padding:9px 16px;font-size:.65rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);text-align:left;background:#f9fafc;border-bottom:1px solid var(--border);}
+    tbody tr{border-bottom:1px solid var(--border);transition:background .12s;}
+    tbody tr:last-child{border-bottom:none;}
+    tbody tr:hover{background:#f9fafc;}
+    tbody td{padding:13px 16px;font-size:.83rem;vertical-align:middle;}
+    .actions-cell{display:flex;gap:6px;}
+    .action-btn{width:30px;height:30px;border-radius:7px;border:1.5px solid var(--border);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;text-decoration:none;}
+    .action-btn:hover{border-color:var(--accent);background:#eef2fd;}
+    .action-btn svg{width:13px;height:13px;stroke:var(--muted);fill:none;stroke-width:1.8;}
+    .action-btn:hover svg{stroke:var(--accent);}
+    .action-btn.danger:hover{border-color:#fbb;background:#fdeaea;}
+    .action-btn.danger:hover svg{stroke:#e74c3c;}
+
+    /* ─── BADGES ─── */
+    .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:.72rem;font-weight:600;}
+    .badge::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+    .badge-green{background:#e6f9f2;color:#18a876;} .badge-green::before{background:#22c48a;}
+    .badge-orange{background:#fef3c7;color:#d97706;} .badge-orange::before{background:#f59e0b;}
+    .badge-red{background:#fdeaea;color:#dc2626;} .badge-red::before{background:#e74c3c;}
+    .badge-blue{background:#eef2fd;color:#3557b8;} .badge-blue::before{background:#4f6fd4;}
+    .badge-gray{background:#f1f5f9;color:#64748b;} .badge-gray::before{background:#94a3b8;}
+
+    /* ─── FILTERS ─── */
+    .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;}
+    .fbtn{padding:6px 14px;border-radius:8px;border:1.5px solid var(--border);background:white;font-size:.78rem;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer;transition:all .15s;color:var(--text);}
+    .fbtn:hover,.fbtn.active{background:var(--active);color:white;border-color:var(--active);}
+    .filter-input{padding:7px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.78rem;font-family:'Inter',sans-serif;color:var(--text);outline:none;transition:border-color .2s;background:white;}
+    .filter-input:focus{border-color:var(--accent);}
+
+    /* ─── FORM ─── */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+    .form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:16px;}
+    .form-group.full{grid-column:1/-1;}
+    .form-group label{font-size:.78rem;font-weight:600;color:var(--text);}
+    .form-group label span.req{color:#e74c3c;margin-left:2px;}
+    .form-control{padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:.84rem;color:var(--text);font-family:'Inter',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;background:white;}
+    .form-control:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,111,212,.1);}
+    .form-control::placeholder{color:#b8c4d8;}
+    select.form-control{cursor:pointer;}
+    textarea.form-control{resize:vertical;min-height:90px;}
+    .form-hint{font-size:.72rem;color:var(--muted);margin-top:3px;}
+    .form-error{font-size:.72rem;color:#e74c3c;margin-top:3px;}
+    .form-divider{border:none;border-top:1px solid var(--border);margin:20px 0;}
+    .form-section-title{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:14px;}
+
+    /* ─── MODAL ─── */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+    .modal-overlay.open{display:flex;}
+    .modal{background:white;border-radius:16px;padding:28px;width:480px;max-width:95vw;box-shadow:0 25px 60px rgba(0,0,0,.2);animation:modalIn .25s ease both;}
+    .modal-lg{width:620px;}
+    @keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+    .modal-header h3{font-size:1.05rem;font-weight:700;}
+    .modal-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:1.1rem;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:background .18s;}
+    .modal-close:hover{background:#f1f5f9;}
+    .modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;}
+
+    /* ─── PAGINATION ─── */
+    .pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--border);}
+    .pagination-info{font-size:.78rem;color:var(--muted);}
+    .pagination-btns{display:flex;gap:4px;}
+    .pag-btn{width:32px;height:32px;border-radius:7px;border:1.5px solid var(--border);background:white;font-size:.78rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--text);}
+    .pag-btn:hover,.pag-btn.active{background:var(--active);color:white;border-color:var(--active);}
+    .pag-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+    /* ─── EMPTY STATE ─── */
+    .empty-state{padding:60px 20px;text-align:center;}
+    .empty-state svg{width:48px;height:48px;stroke:#c8d5f7;fill:none;stroke-width:1.2;margin:0 auto 14px;display:block;}
+    .empty-state h3{font-size:1rem;font-weight:600;color:var(--text);margin-bottom:6px;}
+    .empty-state p{font-size:.82rem;color:var(--muted);}
+
+    /* ─── TOAST ─── */
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:white;padding:12px 20px;border-radius:10px;font-size:.84rem;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:999;animation:toastIn .3s ease both;}
+    @keyframes toastIn{from{opacity:0;transform:translateY(10px)}}
+
+    /* ─── AVATAR ─── */
+    .av-chip{display:flex;align-items:center;gap:8px;}
+    .av-circle{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:white;flex-shrink:0;}
+
+    /* ─── STATS MINI ─── */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+    .stat-mini{background:white;border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px;}
+    .stat-mini-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .stat-mini-icon svg{width:20px;height:20px;fill:none;stroke:white;stroke-width:1.8;}
+    .smi-blue{background:linear-gradient(135deg,#4f6fd4,#3557b8);}
+    .smi-green{background:linear-gradient(135deg,#22c48a,#18a876);}
+    .smi-orange{background:linear-gradient(135deg,#f59e0b,#d97706);}
+    .smi-red{background:linear-gradient(135deg,#e74c3c,#c0392b);}
+    .stat-mini-info .label{font-size:.72rem;color:var(--muted);font-weight:500;}
+    .stat-mini-info .value{font-size:1.5rem;font-weight:700;line-height:1.1;}
+
+    ::-webkit-scrollbar{width:4px;}
+    ::-webkit-scrollbar-thumb{background:#ccd4e8;border-radius:4px;}
+
+    @media(max-width:900px){.form-grid,.form-grid-3{grid-template-columns:1fr;}.stats-row{grid-template-columns:1fr 1fr;}}
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-brand-icon">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+    </div>
+    <div class="sb-brand-name">RDV <span>Intelligent</span></div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-section-label">Principal</div>
+    <a href="{% url 'admin_dashboard' %}" class="sb-btn {% block nav_dashboard %}{% endblock %}">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Tableau de bord
+    </a>
+    <a href="{% url 'institution_list' %}" class="sb-btn {% block nav_institutions %}{% endblock %}">
+      <svg viewBox="0 0 24 24"><path d="M3 21h18M9 21V7l6-4v18M9 11h6M9 15h6"/></svg>
+      Institutions
+    </a>
+    <a href="{% url 'client_list' %}" class="sb-btn {% block nav_clients %}{% endblock %}">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Clients
+    </a>
+
+    <div class="sb-section-label">Gestion</div>
+    <a href="{% url 'categorie_list' %}" class="sb-btn {% block nav_categories %}{% endblock %}">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+      Catégories
+    </a>
+    <a href="{% url 'service_list' %}" class="sb-btn {% block nav_services %}{% endblock %}">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Services
+    </a>
+    <a href="{% url 'rdv_list_admin' %}" class="sb-btn {% block nav_rdv %}{% endblock %}">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+      Rendez-vous
+    </a>
+
+    <div class="sb-section-label">Autre</div>
+    <a href="{% url 'admin_notifications' %}" class="sb-btn {% block nav_notifs %}{% endblock %}">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Notifications
+      {% if notif_count %}<span class="sb-badge">{{ notif_count }}</span>{% endif %}
+    </a>
+    <a href="{% url 'admin_parametres' %}" class="sb-btn {% block nav_params %}{% endblock %}">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Paramètres
+    </a>
+  </nav>
+
+  <div class="sb-user">
+    <div class="sb-av">{{ request.user.username|slice:":2"|upper }}</div>
+    <div class="sb-user-info">
+      <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+      <span>Administrateur</span>
+    </div>
+  </div>
+  <div class="sb-footer">
+    <button title="Aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
+    <a href="{% url 'logout' %}" style="text-decoration:none;"><button title="Déconnexion"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button></a>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>{% block page_title %}Tableau de bord{% endblock %}</h1>
+      <p>{% block page_subtitle %}{% endblock %}</p>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Rechercher..." id="global-search"/>
+      </div>
+      <button class="icon-btn">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        {% if notif_count %}<span class="dot"></span>{% endif %}
+      </button>
+      <div class="user-pill">
+        <div class="av">{{ request.user.username|slice:":2"|upper }}</div>
+        <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<!-- ─── MODAL SUPPRESSION GLOBALE ─── -->
+<div class="modal-overlay" id="modal-delete" onclick="if(event.target===this)closeModal()">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h3>Confirmer la suppression</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <p style="color:var(--muted);font-size:.88rem;line-height:1.6">Êtes-vous sûr de vouloir supprimer <strong id="delete-label"></strong> ? Cette action est irréversible.</p>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Annuler</button>
+      <form id="delete-form" method="post" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function confirmDelete(url, label) {
+  document.getElementById('delete-label').textContent = label;
+  document.getElementById('delete-form').action = url;
+  document.getElementById('modal-delete').classList.add('open');
+}
+function closeModal() {
+  document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+}
+function toast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.style.background = type === 'error' ? '#e74c3c' : '#0f1f3d';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+// Auto-dismiss alerts
+document.querySelectorAll('.alert').forEach(a => setTimeout(() => a.style.display='none', 5000));
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
